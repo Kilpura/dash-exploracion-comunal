@@ -29,7 +29,17 @@ def cargar_graficos_plotly():
                 continue
 
             especificacion = datos_salida["application/vnd.plotly.v1+json"]
-            figura = go.Figure(especificacion)
+            # Quitar plantilla y mapbox heredados del notebook para compatibilidad con versiones nuevas de Plotly
+            disenio_limpio = {
+                clave: valor
+                for clave, valor in especificacion.get("layout", {}).items()
+                if clave not in ("template", "mapbox")
+            }
+            figura = go.Figure(
+                data=especificacion.get("data", []),
+                layout=disenio_limpio,
+                skip_invalid=True,
+            )
 
             titulo_grafico = ""
             if figura.layout.title and figura.layout.title.text:
@@ -38,6 +48,7 @@ def cargar_graficos_plotly():
                 titulo_grafico = f"Grafico de celda {numero_celda}"
 
             figura.update_layout(
+                template=estilo["plantilla_plotly"],
                 font=dict(
                     family=estilo["familia_fuente"],
                     color=estilo["color_tinta"],
