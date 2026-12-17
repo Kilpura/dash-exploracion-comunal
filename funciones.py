@@ -19,7 +19,7 @@ def cargar_graficos_plotly():
     lista_graficos = []
 
     for numero_celda, celda in enumerate(contenido_notebook.get("cells", [])):
-        if numero_celda == 90:
+        if numero_celda in (88, 90):
             continue
 
         for salida in celda.get("outputs", []):
@@ -47,6 +47,23 @@ def cargar_graficos_plotly():
                 autosize=True,
             )
 
+            # Aplicar reticula suave del branding en graficos con ejes cartesianos
+            if not any(traza.type in ("choroplethmap", "scattermap") for traza in figura.data):
+                figura.update_xaxes(
+                    gridcolor=estilo["color_reticula_grafico"],
+                    zerolinecolor=estilo["color_tinta"],
+                )
+                figura.update_yaxes(
+                    gridcolor=estilo["color_reticula_grafico"],
+                    zerolinecolor=estilo["color_tinta"],
+                )
+
+            # Usar azul cobalto de firma en las barras positivas del ranking poblacional
+            if numero_celda == 55:
+                for traza in figura.data:
+                    if traza.name == "Crecimiento":
+                        traza.marker.color = estilo["color_grafico_primario"]
+
             # Anclar los botones a la izquierda y arriba del mapa para evitar que desplacen el lienzo
             if figura.layout.updatemenus:
                 for botonera in figura.layout.updatemenus:
@@ -54,6 +71,25 @@ def cargar_graficos_plotly():
                     botonera.xanchor = "left"
                     botonera.y = 1.02
                     botonera.yanchor = "bottom"
+
+                    botones_actuales = list(botonera.buttons)
+                    if (
+                        len(botones_actuales) >= 2
+                        and "2024" in botones_actuales[0].label
+                        and "2017" in botones_actuales[1].label
+                    ):
+                        botones_ordenados = [
+                            botones_actuales[1],
+                            botones_actuales[0],
+                            *botones_actuales[2:],
+                        ]
+                        botonera.buttons = botones_ordenados
+                        botonera.active = 0
+
+                        visibilidad_inicial = botones_ordenados[0].args[0].get("visible", [])
+                        for indice_traza, es_visible in enumerate(visibilidad_inicial):
+                            if indice_traza < len(figura.data):
+                                figura.data[indice_traza].visible = es_visible
 
                 figura.update_layout(
                     margin=dict(t=115, l=0, r=0, b=0),

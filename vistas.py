@@ -34,8 +34,7 @@ def renderizar_vista_poblacion_viviendas():
         figura_plotly=graficos[0]["figura"],
         guia_lectura=[
             "<strong>Qué representa cada barra:</strong> cada barra horizontal corresponde a una comuna urbana y muestra cuánto cambió su población en porcentaje entre 2017 y 2024.",
-            "<strong>Por qué cambian de color y dirección:</strong> las barras <strong>azules</strong> apuntan a la derecha de la línea negra (0%) e indican comunas que ganaron población; las barras <strong>rojas</strong> apuntan a la izquierda e indican comunas que perdieron habitantes.",
-            "<strong>Qué indica el largo:</strong> mientras más larga es la barra hacia un lado u otro, mayor fue el porcentaje de aumento o de disminución.",
+            "<strong>Por qué cambian de color y dirección:</strong> las barras <strong>azules</strong> apuntan a la derecha de la línea negra (0%) e indican comunas que ganaron población, las barras <strong>rojas</strong> apuntan a la izquierda e indican comunas que perdieron habitantes.",
         ],
     )
 
@@ -47,10 +46,10 @@ def renderizar_vista_poblacion_viviendas():
         ),
         figura_plotly=graficos[1]["figura"],
         guia_lectura=[
-            "<strong>Qué representa cada círculo:</strong> cada círculo es una comuna urbana del país. Mientras más a la <strong>derecha</strong> está, más creció su población; mientras más <strong>arriba</strong> está, más crecieron sus viviendas.",
-            "<strong>Por qué cambia el tamaño:</strong> el tamaño del círculo depende de la población urbana total en 2024 (círculos más grandes son comunas con más habitantes).",
+            "<strong>Qué representa cada círculo:</strong> cada círculo es una comuna urbana del país. Mientras más a la <strong>derecha</strong> está, más creció su población; mientras más <strong>arriba</strong> está, más crecieron sus viviendas. El tamaño del círculo depende de la población urbana total, los círculos más grandes son comunas con más habitantes.",
             "<strong>Por qué cambia el color:</strong> el color depende del porcentaje de departamentos que hay en la comuna en 2024 (tonos morados indican pocos departamentos; tonos verdes y amarillos indican una proporción alta de departamentos).",
-            "<strong>Cómo leer la línea punteada:</strong> los círculos sobre la línea diagonal construyeron viviendas más rápido que su crecimiento poblacional; los que quedan debajo crecieron más en población que en viviendas.",
+            "<strong>Cómo leer la línea punteada:</strong> los círculos sobre la línea diagonal construyeron viviendas más rápido que su crecimiento poblacional, los que quedan debajo crecieron más en población que en viviendas.",
+            "Estación Central de color verde ubicada encima de la diagonal indica que tiene una proporción alta de departamentos, que creció por sobre su población."
         ],
     )
 
@@ -78,10 +77,10 @@ def renderizar_vista_poblacion_viviendas():
         st.plotly_chart(mapa_regiones[region_elegida], width="stretch")
 
         mostrar_guia_lectura([
-            f"<strong>Qué representa cada círculo:</strong> cada círculo es una comuna urbana de <strong>{region_elegida}</strong>. Su posición horizontal muestra cuántos hogares nuevos se sumaron y su posición vertical muestra cuántas viviendas nuevas se agregaron entre 2017 y 2024.",
-            "<strong>Por qué cambia el tamaño:</strong> el tamaño del círculo depende de cuántos hogares urbanos tiene en total esa comuna en 2024 (círculos más grandes concentran más hogares).",
-            "<strong>Por qué cambia el color:</strong> el color (de amarillo claro a rojo oscuro) depende del porcentaje de viviendas no ocupadas en 2024 (viviendas de temporada o desocupadas): tonos amarillos tienen pocas viviendas sin uso permanente y tonos rojos tienen una proporción mayor.",
+            f"<strong>Qué representa cada círculo:</strong> cada círculo es una comuna urbana. Su posición horizontal muestra cuántos hogares nuevos se sumaron y su posición vertical muestra cuántas viviendas nuevas se agregaron entre 2017 y 2024. El tamaño del círculo depende de cuántos hogares urbanos tiene en total, donde círculos más grandes concentran más hogares",
+            "<strong>Por qué cambia el color:</strong> el color (de amarillo claro a rojo oscuro) depende del porcentaje de viviendas no ocupadas en 2024, tonos amarillos tienen pocas viviendas sin uso permanente y tonos rojos tienen una proporción mayor.",
             "<strong>Cómo leer la línea punteada negra:</strong> si el círculo está sobre la línea, se sumaron más viviendas que hogares; si está debajo, aumentaron más los hogares que las viviendas.",
+            "Vease en la región metropolitana la comuna de Santiago en color rojo por encima de la diagonal que indica un crecimiento de viviendas no ocupadas, a pesar del crecimiento de hogares."
         ])
 
 
@@ -89,7 +88,7 @@ def renderizar_vista_mapas_territoriales():
     """Renderiza los mapas interactivos de densidad poblacional y puntos de interes OSM."""
     graficos = cargar_graficos_plotly()
 
-    st.header("Equipamiento OSM y Cambio Demográfico")
+    st.header("Equipamiento OSM y Cambio Demográfico en la RM")
 
     st.markdown(
         """
@@ -148,32 +147,5 @@ def renderizar_vista_mapas_territoriales():
         mostrar_guia_lectura([
             "<strong>Qué muestra el color del mapa (fondo):</strong> cada comuna se pinta según cuánto cambió su densidad poblacional (habitantes por kilómetro cuadrado) entre 2017 y 2024. Los tonos <strong>rojos</strong> indican comunas donde bajó la densidad, el blanco cercano a 0 indica poco cambio y los tonos <strong>azules</strong> indican comunas donde aumentó la densidad.",
             f"<strong>Qué muestra cada punto pequeño:</strong> cada círculo sobre el mapa es un registro individual de <strong>{categoria_elegida}</strong> en OpenStreetMap. Los puntos <strong>{color_puntos_2024}</strong> muestran los lugares registrados en 2024 y los puntos <strong>gris oscuro</strong> los registrados en 2017.",
-            "<strong>Cómo usar los botones de arriba del mapa:</strong> puedes cambiar entre ver solo 2024, ver solo 2017 o ver ambos años superpuestos para notar en qué sectores se concentran los registros.",
-        ])
-
-    with st.container(border=False):
-        st.subheader("Comparación Regional: Registros Existentes vs. Incorporados (2017 - 2024)")
-        st.markdown(
-            "Distingue los identificadores que ya aparecían en la foto cartográfica anterior (en gris) "
-            "de los que se incorporan en la foto de **2024** (en rojo), aplicando el puente territorial de SUBDERE."
-        )
-
-        mapa_zonas = {
-            "Gran Santiago (RM)": graficos[9]["figura"],
-            "Gran Valparaíso": graficos[10]["figura"],
-        }
-
-        zona_elegida = st.radio(
-            "Seleccione la zona urbana",
-            list(mapa_zonas.keys()),
-            horizontal=True,
-            label_visibility="collapsed",
-        )
-
-        st.plotly_chart(mapa_zonas[zona_elegida], width="stretch")
-
-        mostrar_guia_lectura([
-            f"<strong>Qué muestra el color del mapa (fondo):</strong> en las comunas de <strong>{zona_elegida}</strong>, el color rojo indica pérdida de densidad poblacional entre 2017 y 2024, el blanco representa estabilidad y el azul indica aumento de densidad poblacional.",
-            "<strong>Por qué los puntos tienen dos colores distintos:</strong> cada punto representa un café registrado en OpenStreetMap. Los puntos <strong>gris oscuro</strong> son los que ya aparecían en el mapa de 2017, mientras que los puntos <strong>rojos</strong> son los que se incorporaron por primera vez al registro en 2024.",
-            "<strong>Cómo usar los botones de arriba del mapa:</strong> puedes alternar entre la foto de 2024 (viendo existentes en gris e incorporados en rojo), solo los de 2017 o únicamente los nuevos incorporados en 2024.",
+            "<strong>Cómo usar los botones de arriba del mapa:</strong> puedes cambiar entre ver solo 2017, ver solo 2024 o ver ambos años superpuestos para notar en qué sectores se concentran los registros.",
         ])
